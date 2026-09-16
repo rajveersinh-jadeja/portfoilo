@@ -37,7 +37,7 @@ export default function Hero() {
         className="max-w-3xl"
       >
         <p className="text-blue-400 font-semibold mb-3 text-lg">
-          Full Stack Developer | GenAI Builder
+          Full Stack Developer | AI Product Engineer
         </p>
 
         <h1 className="text-5xl md:text-6xl font-bold mb-4">
