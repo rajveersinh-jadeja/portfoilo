@@ -6,24 +6,24 @@ import { ArrowUpRight } from "lucide-react";
 const explorations = [
   {
     number: "01",
-    topic: "AI Agents & LLM Workflows",
+    topic: "PHP & Backend Development",
     detail:
-      "Experimenting with tool-calling pipelines, multi-step reasoning, and practical automation interfaces.",
-    tag: "GenAI",
+      "Building reliable server-side APIs, database-driven web applications, and clean MVC architectures.",
+    tag: "PHP",
   },
   {
     number: "02",
-    topic: "WebGL & Creative Shaders",
+    topic: "AI Integration & Automation",
     detail:
-      "Building interactive GLSL fragment shaders, fluid cursor distortions, and hardware-accelerated visuals.",
-    tag: "Graphics",
+      "Integrating LLMs, smart workflows, and practical AI assistants into modern web products.",
+    tag: "AI",
   },
   {
     number: "03",
-    topic: "Systems & Native Performance",
+    topic: "WebGL & Creative Shaders",
     detail:
-      "Diving deeper into C++, DirectX capture pipelines, and low-latency video processing.",
-    tag: "Systems",
+      "Building interactive GLSL fragment shaders, fluid cursor distortions, and hardware-accelerated visuals.",
+    tag: "WebGL",
   },
 ];
 
