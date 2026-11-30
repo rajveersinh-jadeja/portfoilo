@@ -5,10 +5,9 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function Navbar() {
-  const [activeTab, setActiveTab] = useState("Hey");
+  const [activeTab, setActiveTab] = useState("Our story");
 
   const navItems = [
-    { name: "Hey", href: "#" },
     { name: "Our story", href: "#about" },
     { name: "Work", href: "#projects" },
     { name: "Exploring", href: "#exploring" },
@@ -22,7 +21,6 @@ export default function Navbar() {
         { id: "contact", name: "Inquiries" },
         { id: "exploring", name: "Exploring" },
         { id: "projects", name: "Work" },
-        { id: "about", name: "Our story" },
       ];
 
       for (const section of sections) {
@@ -32,7 +30,7 @@ export default function Navbar() {
           return;
         }
       }
-      setActiveTab("Hey");
+      setActiveTab("Our story");
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
