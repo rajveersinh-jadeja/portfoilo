@@ -9,7 +9,6 @@ import Exploring from "@/components/Exploring";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import WebGLWaves from "@/components/WebGLWaves";
-import AskAI from "@/components/AskAI";
 import CursorBadge from "@/components/CursorBadge";
 
 const greetings = ["Hello", "Hola", "Bonjour", "नमस्ते", "你好"];
@@ -87,7 +86,6 @@ export default function Home() {
         <Exploring />
         <Contact />
         <Footer />
-        <AskAI />
         <CursorBadge />
       </div>
 
