@@ -6,8 +6,25 @@ import Image from "next/image";
 export default function About() {
   return (
     <section id="about" className="min-h-screen flex flex-col justify-center py-20 sm:py-28 px-4 sm:px-12 bg-transparent">
-      <div className="max-w-6xl mx-auto w-full">
-        <div className="grid md:grid-cols-12 gap-6 items-stretch">
+      <div className="max-w-6xl mx-auto w-full space-y-12">
+        {/* Section Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.7 }}
+          className="text-center"
+        >
+          <span className="font-serif italic text-zinc-500 text-base sm:text-lg block mb-1">
+            behind the code
+          </span>
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-950">
+            Our story
+          </h2>
+        </motion.div>
+
+        {/* Narrative & Polaroid Photo Cards */}
+        <div className="grid md:grid-cols-12 gap-6 items-stretch pt-4">
           {/* Left Narrative Card */}
           <motion.div
             initial={{ opacity: 0, y: 25 }}
@@ -24,7 +41,7 @@ export default function About() {
             </p>
           </motion.div>
 
-          {/* Right Polaroid Photo Cards like the dog / graffiti polaroids in the video */}
+          {/* Right Polaroid Photo Cards */}
           <motion.div
             initial={{ opacity: 0, y: 25 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -42,6 +59,7 @@ export default function About() {
                   src="/profile.jpg"
                   alt="Rajveersinh"
                   fill
+                  sizes="210px"
                   className="object-cover"
                 />
               </div>
@@ -60,6 +78,7 @@ export default function About() {
                   src="/project1.png"
                   alt="Dev journey"
                   fill
+                  sizes="210px"
                   className="object-cover"
                 />
               </div>
@@ -76,7 +95,7 @@ export default function About() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-6 bg-[#f7f7f8] border border-zinc-200/80 rounded-[2rem] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="bg-[#f7f7f8] border border-zinc-200/80 rounded-[2rem] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
             Core Stack

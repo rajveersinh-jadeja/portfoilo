@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import HowIBuild from "@/components/HowIBuild";
 import Projects from "@/components/Projects";
 import About from "@/components/About";
 import Exploring from "@/components/Exploring";
@@ -10,6 +11,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import WebGLWaves from "@/components/WebGLWaves";
 import CursorBadge from "@/components/CursorBadge";
+import VerticalNav from "@/components/VerticalNav";
 
 const greetings = ["Hello", "Hola", "Bonjour", "नमस्ते", "你好"];
 
@@ -77,10 +79,12 @@ export default function Home() {
   return (
     <>
       {/* Real Portfolio Content */}
-      <div className="portfolio-actual min-h-screen relative overflow-hidden bg-white/40">
+      <div className="portfolio-actual min-h-screen relative overflow-x-clip bg-white/40">
         <WebGLWaves />
         <Navbar />
+        <VerticalNav />
         <Hero key={introFading || introFinished ? "hero-enter" : "hero-wait"} />
+        <HowIBuild showRail={false} />
         <About />
         <Projects />
         <Exploring />

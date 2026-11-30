@@ -1,36 +1,53 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { ArrowDown } from "lucide-react";
 
 export default function Hero() {
-  return (
-    <section className="relative min-h-[96vh] flex flex-col justify-between px-6 sm:px-14 pt-28 pb-8 overflow-hidden select-none bg-transparent">
-      {/* Intro Subtitle in top-left with smooth slide & fade entrance */}
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        className="max-w-md mt-4 sm:mt-10 z-10"
-      >
-        <p className="text-xl sm:text-2xl font-normal text-zinc-700 leading-snug tracking-tight">
-          Howdy! Meet your trusted developer partner, crafting strong brands & high-performance apps for SaaS, AI and Web.
-        </p>
-      </motion.div>
+  const handleScrollDown = () => {
+    const target = document.getElementById("about") || document.getElementById("projects");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
-      {/* Massive Name Headline with smooth upward clip & fade reveal */}
-      <div className="relative w-full mt-auto pt-16 pb-2 overflow-hidden">
-        <motion.h1
-          initial={{ y: "100%", opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{
-            duration: 1.1,
-            ease: [0.16, 1, 0.3, 1],
-            delay: 0.35,
-          }}
-          className="text-[14.5vw] sm:text-[14vw] leading-[0.85] font-bold tracking-[-0.055em] text-black whitespace-nowrap select-none drop-shadow-sm"
+  return (
+    <section
+      id="hero"
+      className="relative h-[100dvh] min-h-[640px] max-h-[960px] flex flex-col justify-between px-6 sm:px-12 md:px-16 pt-16 sm:pt-20 pb-4 sm:pb-6 overflow-hidden select-none bg-transparent"
+    >
+      {/* Top Tier: Howdy Subtitle (all black text, no gradient/color on Web) */}
+      <div className="w-full flex items-start justify-between z-20">
+        <div className="max-w-md sm:max-w-xl pt-1">
+          <p className="text-xl sm:text-2xl md:text-[25px] font-normal text-zinc-900 leading-snug tracking-tight">
+            Howdy! Meet your trusted developer partner, crafting strong brands & high-performance apps for SaaS, AI and Web.
+          </p>
+        </div>
+      </div>
+
+      {/* Middle Spacer */}
+      <div className="my-auto" />
+
+      {/* Bottom Area: Massive Name Headline (Left/Center) + Scroll Down (Right) */}
+      <div className="relative w-full mt-auto z-10 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 pb-1">
+        {/* Massive Name Headline */}
+        <div className="relative overflow-hidden leading-none select-none">
+          <h1 className="text-[14vw] sm:text-[13vw] md:text-[11.5vw] lg:text-[10.5vw] leading-[0.82] font-bold tracking-[-0.055em] text-zinc-950 whitespace-nowrap select-none drop-shadow-sm">
+            Rajveersinh
+          </h1>
+        </div>
+
+        {/* Scroll Down + ( ↓ ) Circle Indicator */}
+        <div
+          onClick={handleScrollDown}
+          className="group flex items-center gap-3 cursor-pointer mb-2 sm:mb-3 pb-1 shrink-0 self-end"
         >
-          Rajveersinh
-        </motion.h1>
+          <span className="text-xs sm:text-sm font-medium text-zinc-800 group-hover:text-black transition-colors">
+            Scroll Down
+          </span>
+          <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-zinc-800/80 group-hover:border-black group-hover:bg-zinc-900 group-hover:text-white flex items-center justify-center text-zinc-800 transition-all shadow-xs">
+            <ArrowDown size={14} className="group-hover:translate-y-0.5 transition-transform" />
+          </span>
+        </div>
       </div>
     </section>
   );
