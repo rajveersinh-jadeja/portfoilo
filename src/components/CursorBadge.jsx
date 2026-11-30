@@ -5,6 +5,7 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
 
 export default function CursorBadge() {
   const [label, setLabel] = useState("");
+  const [isTouch, setIsTouch] = useState(false);
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
 
@@ -12,6 +13,17 @@ export default function CursorBadge() {
   const smoothY = useSpring(cursorY, { stiffness: 350, damping: 28 });
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const hasTouch =
+        window.matchMedia("(pointer: coarse)").matches ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0;
+      if (hasTouch) {
+        setIsTouch(true);
+        return;
+      }
+    }
+
     const handleMove = (e) => {
       cursorX.set(e.clientX + 24);
       cursorY.set(e.clientY - 28);
@@ -24,11 +36,11 @@ export default function CursorBadge() {
       }
     };
 
-    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mousemove", handleMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMove);
   }, [cursorX, cursorY]);
 
-  if (!label) return null;
+  if (isTouch || !label) return null;
 
   return (
     <motion.div

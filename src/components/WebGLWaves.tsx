@@ -334,12 +334,20 @@ export default function WebGLWaves() {
     ]);
 
     // Packed fixed vectors as specified in header
+    const isMobile =
+      typeof window !== "undefined" &&
+      (window.innerWidth < 768 ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0);
+
     // u_shape: vec4(1.32, 0.49, 0.84, 0.01)
     const shapeVec = [1.32, 0.49, 0.84, 0.01];
     // u_surface: vec4(1.73, 1.08, 0.11, 2.00)
     const surfaceVec = [1.73, 1.08, 0.11, 2.00];
-    // u_finish: vec4(2.27, 0.00, 0.040, 0.12)
-    const finishVec = [2.27, 0.00, 0.040, 0.12];
+    // u_finish: on mobile disable 5-pass procedural blur (u_blur = 0.0) for 5x GPU speedup
+    const finishVec = isMobile
+      ? [2.27, 0.00, 0.00, 0.08]
+      : [2.27, 0.00, 0.040, 0.12];
     // u_transform: vec4(4984.0, 3.37, 0.40, 1.0)
     const transformVec = [4984.0, 3.37, 0.40, 1.0];
 
@@ -362,18 +370,39 @@ export default function WebGLWaves() {
       targetPresence = 0.0;
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseleave", handleMouseLeave);
+    if (!isMobile) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+      document.addEventListener("mouseleave", handleMouseLeave, { passive: true });
+    }
+
+    // Scroll throttle: yield GPU 100% to mobile touch scrolling for butter-smooth 60-120Hz
+    let isScrolling = false;
+    let scrollTimer: ReturnType<typeof setTimeout> | null = null;
+    const handleScroll = () => {
+      if (!isMobile) return;
+      isScrolling = true;
+      if (scrollTimer) clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        isScrolling = false;
+      }, 120);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     let animationFrameId: number;
     let startTime = performance.now();
+    let lastFrameTime = performance.now();
     let isVisible = !document.hidden;
+
+    // Target FPS: 30 FPS for phones, 60 FPS for desktop
+    const targetFPS = isMobile ? 30 : 60;
+    const fpsInterval = 1000 / targetFPS;
 
     const handleVisibilityChange = () => {
       isVisible = !document.hidden;
       if (isVisible) {
         startTime = performance.now() - elapsedSeconds * 1000;
-        loop();
+        lastFrameTime = performance.now();
+        loop(performance.now());
       } else {
         cancelAnimationFrame(animationFrameId);
       }
@@ -381,9 +410,12 @@ export default function WebGLWaves() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.floor(canvas.clientWidth * dpr);
-      const height = Math.floor(canvas.clientHeight * dpr);
+      // 0.75x DPR on mobile significantly lowers fragment fillrate
+      const dpr = isMobile
+        ? Math.min(window.devicePixelRatio || 1, 1.0) * 0.75
+        : Math.min(window.devicePixelRatio || 1, 1.5);
+      const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+      const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -393,8 +425,18 @@ export default function WebGLWaves() {
 
     let elapsedSeconds = 0;
 
-    const loop = () => {
+    const loop = (currentTime: number) => {
       if (!isVisible) return;
+
+      animationFrameId = requestAnimationFrame(loop);
+
+      // Pause WebGL rendering during active mobile scrolling
+      if (isScrolling) return;
+
+      // Frame rate cap (30 FPS on phone)
+      const delta = currentTime - lastFrameTime;
+      if (delta < fpsInterval) return;
+      lastFrameTime = currentTime - (delta % fpsInterval);
 
       resize();
 
@@ -439,16 +481,18 @@ export default function WebGLWaves() {
       if (uCursorLoc) gl.uniform4f(uCursorLoc, cursorPresence, 2.0, 0.54, 0.56);
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      animationFrameId = requestAnimationFrame(loop);
     };
 
-    loop();
+    animationFrameId = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
+      if (!isMobile) {
+        window.removeEventListener("mousemove", handleMouseMove);
+        document.removeEventListener("mouseleave", handleMouseLeave);
+      }
+      window.removeEventListener("scroll", handleScroll);
+      if (scrollTimer) clearTimeout(scrollTimer);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (positionBuffer) gl.deleteBuffer(positionBuffer);
       if (vertShader) gl.deleteShader(vertShader);
