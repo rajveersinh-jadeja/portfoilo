@@ -47,12 +47,15 @@ export default function CursorBadge() {
       style={{
         left: smoothX,
         top: smoothY,
+        background: "var(--vnav-label-bg)",
+        color: "var(--vnav-label-fg)",
+        borderColor: "var(--nav-border)",
       }}
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
       transition={{ duration: 0.15 }}
-      className="fixed z-[9998] pointer-events-none px-3.5 py-1.5 rounded-full bg-zinc-900/95 text-white text-xs font-medium shadow-xl backdrop-blur-sm border border-white/10"
+      className="fixed z-[9998] pointer-events-none px-3.5 py-1.5 rounded-full text-xs font-medium shadow-xl backdrop-blur-sm border"
     >
       {label}
     </motion.div>

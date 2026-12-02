@@ -179,6 +179,10 @@ export default function HowIBuild({ showRail = true }) {
       const sinX = Math.sin(-0.45);
 
       ctx.clearRect(0, 0, width, height);
+      const cs = getComputedStyle(document.documentElement);
+      const darkMode = Number(cs.getPropertyValue("--shader-dk")) > 0.5;
+      const pHue = Number(cs.getPropertyValue("--particle-hue")) || 218;
+      const pLit = Number(cs.getPropertyValue("--particle-lit")) || (darkMode ? 70 : 64);
 
       for (let i = 0; i < particleCount; i++) {
         const pCurrent = shapeCoordinates[stepFloor][i];
@@ -227,10 +231,12 @@ export default function HowIBuild({ showRail = true }) {
 
         ctx.fillStyle =
           i % 9 === 0
-            ? `rgba(10, 10, 12, ${0.25 + depthFactor * 0.65})`
-            : `hsla(${214 + (i % 5) * 5}, 95%, ${68 - depthFactor * 18}%, ${
-                0.3 + depthFactor * 0.7
-              })`;
+            ? darkMode
+              ? `rgba(244, 246, 251, ${0.32 + depthFactor * 0.65})`
+              : `rgba(10, 10, 12, ${0.25 + depthFactor * 0.65})`
+            : `hsla(${pHue + (i % 5) * 5}, 95%, ${
+                pLit - depthFactor * (darkMode ? 10 : 16)
+              }%, ${0.3 + depthFactor * 0.7})`;
 
         const pSize = (1 + depthFactor * 2) * perspective;
         ctx.fillRect(
@@ -304,7 +310,11 @@ export default function HowIBuild({ showRail = true }) {
     const targetScroll =
       startY +
       (stepIdx / (steps.length - 1)) * (section.offsetHeight - window.innerHeight);
-    window.scrollTo({ top: targetScroll, behavior: "smooth" });
+    if (window.__lenis) {
+      window.__lenis.scrollTo(targetScroll);
+    } else {
+      window.scrollTo({ top: targetScroll, behavior: "smooth" });
+    }
   };
 
   const formatNumber = (num) => String(num + 1).padStart(2, "0");
@@ -320,7 +330,8 @@ export default function HowIBuild({ showRail = true }) {
         .ps {
           position: relative;
           width: 100%;
-          color: #0a0a0c;
+          color: var(--fg);
+          transition: color 0.3s;
         }
         .ps-stage {
           position: sticky;
@@ -346,15 +357,16 @@ export default function HowIBuild({ showRail = true }) {
           font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 0.14em;
-          color: #0a0a0c;
-          background: rgba(255, 255, 255, 0.85);
+          color: var(--fg);
+          background: var(--ps-tag-bg);
           backdrop-filter: blur(16px);
           -webkit-backdrop-filter: blur(16px);
-          border: 1px solid rgba(10, 10, 12, 0.08);
+          border: 1px solid var(--ps-tag-border);
           padding: 6px 14px;
           border-radius: 9999px;
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
           z-index: 10;
+          transition: background 0.3s, color 0.3s, border-color 0.3s;
         }
         .ps-giant {
           position: absolute;
@@ -366,7 +378,7 @@ export default function HowIBuild({ showRail = true }) {
           line-height: 1;
           height: 1em;
           overflow: hidden;
-          color: rgba(68, 128, 255, 0.1);
+          color: var(--ps-giant);
           pointer-events: none;
           user-select: none;
         }
@@ -473,12 +485,12 @@ export default function HowIBuild({ showRail = true }) {
           right: 4vw;
           bottom: 5vh;
           height: 1px;
-          background: rgba(10, 10, 12, 0.12);
+          background: var(--ps-bar-bg);
         }
         .ps-bar i {
           display: block;
           height: 100%;
-          background: #4480ff;
+          background: var(--ps-bar-fill);
           transform-origin: left;
           transform: scaleX(0);
         }
@@ -509,7 +521,10 @@ export default function HowIBuild({ showRail = true }) {
       <div className="ps-stage">
         {/* Section Name Pill */}
         <div className="ps-tag select-none">
-          <span className="w-2 h-2 rounded-full bg-[#4480ff] animate-pulse" />
+          <span
+            className="w-2 h-2 rounded-full animate-pulse"
+            style={{ background: "var(--ps-bar-fill)" }}
+          />
           <span>How I build</span>
         </div>
 

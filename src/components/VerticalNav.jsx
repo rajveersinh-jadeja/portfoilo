@@ -54,9 +54,8 @@ export default function VerticalNav({ sections = defaultSections }) {
 
       tracksRef.current.forEach((trackEl, idx) => {
         if (trackEl) {
-          trackEl.style.transform = `scaleY(${
-            idx < currentIdx ? 1 : idx === currentIdx ? progress : 0
-          })`;
+          trackEl.style.transform = `scaleY(${idx < currentIdx ? 1 : idx === currentIdx ? progress : 0
+            })`;
         }
       });
     };
@@ -88,7 +87,12 @@ export default function VerticalNav({ sections = defaultSections }) {
     if (!el && id === "how-i-build") el = document.getElementById("story") || document.getElementById("about");
     if (!el && id === "projects") el = document.getElementById("work");
     if (!el && id === "contact") el = document.getElementById("inquiries");
-    el?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    if (!el) return;
+    if (smooth && window.__lenis) {
+      window.__lenis.scrollTo(el);
+    } else {
+      el.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    }
   };
 
   return (
@@ -105,9 +109,9 @@ export default function VerticalNav({ sections = defaultSections }) {
           gap: 6px;
           padding: 8px;
           border-radius: 99px;
-          background: rgba(21, 26, 36, 0.94);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          box-shadow: 0 14px 34px rgba(10, 14, 24, 0.3);
+          background: var(--vnav-bg);
+          border: 1px solid var(--vnav-border);
+          box-shadow: 0 14px 34px var(--nav-shadow);
           backdrop-filter: blur(12px);
           -webkit-backdrop-filter: blur(12px);
           user-select: none;
@@ -125,23 +129,23 @@ export default function VerticalNav({ sections = defaultSections }) {
           border: 0;
           border-radius: 99px;
           background: transparent;
-          color: #8d94a5;
+          color: var(--vnav-muted);
           font: inherit;
           cursor: pointer;
           transition: height 0.5s cubic-bezier(0.3, 1.35, 0.4, 1), background 0.3s,
             color 0.3s;
         }
         .vn button:hover {
-          color: #fff;
-          background: rgba(255, 255, 255, 0.06);
+          color: var(--vnav-fg);
+          background: var(--vnav-hover-bg);
         }
         .vn button.on {
           height: 96px;
-          color: #fff;
-          background: #222a3b;
+          color: var(--vnav-fg);
+          background: var(--vnav-active-bg);
         }
         .vn button:focus-visible {
-          outline: 2px solid #6c9bff;
+          outline: 2px solid var(--vnav-track-fill);
           outline-offset: 2px;
         }
         .vn-num {
@@ -157,7 +161,7 @@ export default function VerticalNav({ sections = defaultSections }) {
           flex: none;
           border-radius: 3px;
           overflow: hidden;
-          background: rgba(255, 255, 255, 0.14);
+          background: var(--vnav-track-bg);
           opacity: 0;
           transition: height 0.5s, opacity 0.3s;
         }
@@ -168,7 +172,7 @@ export default function VerticalNav({ sections = defaultSections }) {
         .vn-track i {
           position: absolute;
           inset: 0;
-          background: #6c9bff;
+          background: var(--vnav-track-fill);
           transform-origin: top;
           transform: scaleY(0);
         }
@@ -180,11 +184,11 @@ export default function VerticalNav({ sections = defaultSections }) {
           white-space: nowrap;
           padding: 8px 14px;
           border-radius: 99px;
-          background: #151a24;
-          color: #fff;
+          background: var(--vnav-label-bg);
+          color: var(--vnav-label-fg);
           font-size: 13px;
           font-weight: 500;
-          box-shadow: 0 8px 20px rgba(10, 14, 24, 0.22);
+          box-shadow: 0 8px 20px var(--nav-shadow);
           opacity: 0;
           pointer-events: none;
           transition: opacity 0.25s, transform 0.35s;

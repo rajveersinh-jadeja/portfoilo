@@ -5,33 +5,42 @@ import { motion } from "framer-motion";
 
 export default function Footer() {
   return (
-    <footer className="bg-white/25 backdrop-blur-sm border-t border-zinc-200/60 text-zinc-900 pt-16 sm:pt-20 px-6 sm:px-14 overflow-hidden select-none">
+    <footer
+      style={{
+        background: "var(--surface-footer)",
+        borderColor: "var(--border-subtle)",
+        color: "var(--fg)",
+      }}
+      className="backdrop-blur-md border-t pt-16 sm:pt-20 px-6 sm:px-14 overflow-hidden select-none"
+    >
       <div className="max-w-6xl mx-auto">
-        {/* Top 3-column grid matching site theme */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 pb-14 border-b border-zinc-200/70">
+        <div
+          style={{ borderColor: "var(--border-subtle)" }}
+          className="grid grid-cols-1 sm:grid-cols-3 gap-10 pb-14 border-b"
+        >
           {/* Column 1: Navigation */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)] mb-4">
               Navigation
             </h3>
-            <ul className="space-y-2.5 text-sm font-medium text-zinc-800">
+            <ul className="space-y-2.5 text-sm font-medium text-[var(--fg)]">
               <li>
-                <Link href="#about" className="hover:text-zinc-950 transition-colors">
+                <Link href="#about" className="opacity-85 hover:opacity-100 transition-opacity">
                   About
                 </Link>
               </li>
               <li>
-                <Link href="#projects" className="hover:text-zinc-950 transition-colors">
+                <Link href="#projects" className="opacity-85 hover:opacity-100 transition-opacity">
                   Projects
                 </Link>
               </li>
               <li>
-                <Link href="#exploring" className="hover:text-zinc-950 transition-colors">
+                <Link href="#exploring" className="opacity-85 hover:opacity-100 transition-opacity">
                   Exploring
                 </Link>
               </li>
               <li>
-                <Link href="#contact" className="hover:text-zinc-950 transition-colors">
+                <Link href="#contact" className="opacity-85 hover:opacity-100 transition-opacity">
                   Contact
                 </Link>
               </li>
@@ -40,26 +49,26 @@ export default function Footer() {
 
           {/* Column 2: Socials */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)] mb-4">
               Socials
             </h3>
-            <ul className="space-y-2.5 text-sm font-medium text-zinc-800">
+            <ul className="space-y-2.5 text-sm font-medium text-[var(--fg)]">
               <li>
                 <a
                   href="https://github.com/rajveersinh-jadeja"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-zinc-950 transition-colors"
+                  className="opacity-85 hover:opacity-100 transition-opacity"
                 >
                   GitHub
                 </a>
               </li>
               <li>
                 <a
-                  href="https://www.linkedin.com/in/tajveersinh-jadeja"
+                  href="https://www.linkedin.com/in/rajveer-sinh-a4433b386/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-zinc-950 transition-colors"
+                  className="opacity-85 hover:opacity-100 transition-opacity"
                 >
                   LinkedIn
                 </a>
@@ -67,7 +76,7 @@ export default function Footer() {
               <li>
                 <a
                   href="mailto:rajveersinh9773@gmail.com"
-                  className="hover:text-zinc-950 transition-colors"
+                  className="opacity-85 hover:opacity-100 transition-opacity"
                 >
                   Email
                 </a>
@@ -77,15 +86,15 @@ export default function Footer() {
 
           {/* Column 3: Connect */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)] mb-4">
               Connect
             </h3>
-            <p className="text-sm text-zinc-700 leading-relaxed max-w-xs mb-4">
+            <p className="text-sm text-[var(--fg-muted)] leading-relaxed max-w-xs mb-4">
               Always open to building ambitious web apps, AI workflows, and creative digital products.
             </p>
             <a
               href="mailto:rajveersinh9773@gmail.com"
-              className="text-sm font-semibold text-zinc-900 hover:text-zinc-600 transition-colors"
+              className="text-sm font-semibold text-[var(--fg)] hover:opacity-75 transition-opacity"
             >
               rajveersinh9773@gmail.com
             </a>
@@ -100,7 +109,7 @@ export default function Footer() {
           whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
           viewport={{ once: false, amount: 0.3 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="text-[14vw] leading-[0.88] font-bold tracking-[-0.055em] text-black whitespace-nowrap text-center"
+          className="text-[14vw] leading-[0.88] font-bold tracking-[-0.055em] text-[var(--fg)] whitespace-nowrap text-center"
         >
           Rajveersinh
         </motion.div>

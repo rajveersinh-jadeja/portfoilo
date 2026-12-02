@@ -21,6 +21,18 @@ export const metadata: Metadata = {
     "Portfolio of Rajveer - Crafting high-performance web applications, AI systems, and modern digital experiences.",
 };
 
+const themeInitScript = `
+(function(){
+  try {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var root = document.documentElement;
+    root.classList.toggle('dark', dark);
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+  } catch(e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,14 +41,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={cn(
-        "h-full antialiased scroll-smooth selection:bg-zinc-900 selection:text-white",
+        "h-full antialiased",
         inter.variable,
         jakarta.variable,
         "font-sans"
       )}
     >
-      <body className="min-h-full flex flex-col bg-[#fafaf9] text-zinc-900 selection:bg-zinc-900 selection:text-zinc-100">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--fg)] transition-colors duration-300">
         {children}
       </body>
     </html>

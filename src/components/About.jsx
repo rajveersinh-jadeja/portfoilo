@@ -1,126 +1,306 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Image from "next/image";
+import { useEffect, useRef } from "react";
+
+const STORY_TEXT =
+  "I’m Rajveersinh, a full-stack developer who learns by building. I turn ideas into fast, thoughtful web apps with React, Next.js and Node, and I care about how things feel as much as how they work.";
+
+const STORY_WORDS = STORY_TEXT.split(" ");
+
+const STATS = [
+  {
+    value: 23,
+    label: "Repositories on GitHub",
+    variant: "story-c0 story-light",
+  },
+  {
+    value: 4,
+    label: "Backend case studies",
+    variant: "story-c1",
+  },
+  {
+    value: 6,
+    label: "Core technologies in my stack",
+    variant: "story-c2 story-light",
+  },
+];
 
 export default function About() {
+  const paragraphRef = useRef(null);
+  const wordRefs = useRef([]);
+  const countRefs = useRef([]);
+
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rvEl = paragraphRef.current;
+
+    if (still && rvEl) {
+      wordRefs.current.forEach((el) => el?.classList.add("on"));
+    }
+
+    let rafId = 0;
+    let ticking = false;
+
+    const updateWords = () => {
+      ticking = false;
+      if (!rvEl) return;
+      if (still) {
+        wordRefs.current.forEach((el) => el?.classList.add("on"));
+        return;
+      }
+      const vh = window.innerHeight || 1;
+      const rect = rvEl.getBoundingClientRect();
+      const progress = Math.max(
+        0,
+        Math.min(1, (vh * 0.85 - rect.top) / (rect.height + vh * 0.35))
+      );
+      const revealedCount = Math.round(progress * STORY_WORDS.length);
+      wordRefs.current.forEach((el, idx) => {
+        if (el) {
+          el.classList.toggle("on", idx < revealedCount);
+        }
+      });
+    };
+
+    const scheduleUpdate = () => {
+      if (!ticking) {
+        ticking = true;
+        rafId = window.requestAnimationFrame(updateWords);
+      }
+    };
+
+    updateWords();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+
+    const countRafs = [];
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          const el = entry.target;
+          const target = Number(el.dataset.n || 0);
+
+          if (still) {
+            el.textContent = String(target);
+            return;
+          }
+
+          const startTime = performance.now();
+          const duration = 1400;
+
+          const step = (now) => {
+            const k = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - k, 3);
+            el.textContent = String(Math.round(target * eased));
+            if (k < 1) {
+              const id = window.requestAnimationFrame(step);
+              countRafs.push(id);
+            }
+          };
+
+          const id = window.requestAnimationFrame(step);
+          countRafs.push(id);
+        });
+      },
+      { threshold: 0.5 }
+    );
+
+    countRefs.current.forEach((el) => {
+      if (el) io.observe(el);
+    });
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      countRafs.forEach((id) => window.cancelAnimationFrame(id));
+      io.disconnect();
+    };
+  }, []);
+
+  const handlePointerMove = (e) => {
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const mx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const my = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    card.style.setProperty("--mx", mx.toFixed(4));
+    card.style.setProperty("--my", my.toFixed(4));
+  };
+
   return (
-    <section id="about" className="min-h-screen flex flex-col justify-center py-20 sm:py-28 px-4 sm:px-12 bg-transparent">
-      <div className="max-w-6xl mx-auto w-full space-y-12">
-        {/* Section Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.7 }}
-          className="text-center"
-        >
-          <span className="font-serif italic text-zinc-500 text-base sm:text-lg block mb-1">
-            behind the code
-          </span>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-950">
-            Our story
-          </h2>
-        </motion.div>
+    <section id="about" className="story-wrap bg-transparent">
+      <style jsx global>{`
+        .story-wrap {
+          max-width: 1240px;
+          margin: 0 auto;
+          padding: 200px clamp(24px, 5.5vw, 72px) 170px;
+        }
+        .story-lbl {
+          font-size: 13px;
+          color: var(--fg-muted);
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          margin-bottom: 34px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          transition: color 0.3s;
+        }
+        .story-lbl::before {
+          content: "";
+          width: 28px;
+          height: 1px;
+          background: currentColor;
+        }
+        .story-big {
+          font-size: clamp(30px, 5.4vw, 76px);
+          font-weight: 600;
+          letter-spacing: -0.045em;
+          line-height: 1.1;
+          color: var(--fg);
+          transition: color 0.3s;
+        }
+        .story-w {
+          opacity: 0.16;
+          transition: opacity 0.4s;
+        }
+        .story-w.on {
+          opacity: 1;
+        }
+        .story-stats {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 14px;
+          margin-top: 90px;
+        }
+        .story-st {
+          border-radius: 28px;
+          padding: 28px;
+          min-height: 260px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          position: relative;
+          overflow: hidden;
+          isolation: isolate;
+          box-shadow: var(--card-shadow);
+          transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+            border-color 0.3s, box-shadow 0.3s;
+        }
+        .story-st b {
+          font-size: clamp(80px, 11vw, 170px);
+          font-weight: 900;
+          letter-spacing: -0.07em;
+          line-height: 0.8;
+        }
+        .story-st span {
+          font-size: 15px;
+          font-weight: 500;
+          opacity: 0.82;
+        }
+        .story-bg {
+          position: absolute;
+          inset: -12%;
+          z-index: -1;
+          transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+          transform: translate(
+            calc(var(--mx, 0) * 26px),
+            calc(var(--my, 0) * 20px)
+          );
+          background:
+            radial-gradient(60% 70% at 65% 85%, var(--g1), transparent 72%),
+            radial-gradient(50% 60% at 15% 10%, var(--g2), transparent 70%),
+            var(--g0);
+        }
+        .story-st::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          mix-blend-mode: overlay;
+          opacity: 0.6;
+          background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+        }
+        .story-c0 {
+          --g0: var(--grad-a-0);
+          --g1: var(--grad-a-1);
+          --g2: var(--grad-a-2);
+          color: var(--grad-a-fg);
+          border: 1px solid var(--grad-a-border);
+        }
+        .story-c1 {
+          --g0: var(--grad-b-0);
+          --g1: var(--grad-b-1);
+          --g2: var(--grad-b-2);
+          color: var(--grad-b-fg);
+          border: 1px solid var(--grad-b-border);
+          box-shadow: var(--card-accent-shadow);
+        }
+        .story-c2 {
+          --g0: var(--grad-c-0);
+          --g1: var(--grad-c-1);
+          --g2: var(--grad-c-2);
+          color: var(--grad-c-fg);
+          border: 1px solid var(--grad-c-border);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .story-w {
+            opacity: 1;
+          }
+        }
+        @media (max-width: 820px) {
+          .story-wrap {
+            padding: 120px 16px 100px;
+          }
+          .story-stats {
+            grid-template-columns: 1fr;
+          }
+          .story-st {
+            min-height: 200px;
+          }
+        }
+      `}</style>
 
-        {/* Narrative & Polaroid Photo Cards */}
-        <div className="grid md:grid-cols-12 gap-6 items-stretch pt-4">
-          {/* Left Narrative Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.7 }}
-            className="md:col-span-5 bg-[#f7f7f8] border border-zinc-200/80 rounded-[2.5rem] p-8 sm:p-12 flex flex-col justify-center"
-          >
-            <p className="text-zinc-700 text-base sm:text-lg leading-relaxed mb-6 font-normal">
-              Writing code and shaping interactive systems started with a passion for building ambitious tech products. From clean frontend interfaces to deep system code in C++ and AI integrations, I love bringing ideas from concept to reality.
-            </p>
-            <p className="text-zinc-500 text-sm sm:text-base leading-relaxed">
-              Based in India, I design and build modern software, full stack web apps, and automated AI pipelines with emphasis on performance, tactile interactions, and pristine minimalism.
-            </p>
-          </motion.div>
+      <div className="story-lbl">Our story</div>
 
-          {/* Right Polaroid Photo Cards */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="md:col-span-7 bg-[#f7f7f8] border border-zinc-200/80 rounded-[2.5rem] p-8 sm:p-12 relative overflow-hidden min-h-[360px] flex items-center justify-center gap-6"
-          >
-            {/* Polaroid 1 */}
-            <motion.div
-              whileHover={{ scale: 1.05, rotate: -3 }}
-              className="bg-white p-3.5 pb-8 rounded-xl shadow-xl border border-zinc-200/80 rotate-[-5deg] max-w-[210px] w-full transition-transform cursor-pointer"
+      <p ref={paragraphRef} className="story-big" id="rv">
+        {STORY_WORDS.map((word, idx) => (
+          <span key={`${word}-${idx}`}>
+            <span
+              ref={(el) => {
+                wordRefs.current[idx] = el;
+              }}
+              className="story-w"
             >
-              <div className="relative aspect-square w-full rounded bg-zinc-100 overflow-hidden mb-3">
-                <Image
-                  src="/profile.jpg"
-                  alt="Rajveersinh"
-                  fill
-                  sizes="210px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="font-serif italic text-xs text-center text-zinc-700">
-                building every day
-              </div>
-            </motion.div>
-
-            {/* Polaroid 2 */}
-            <motion.div
-              whileHover={{ scale: 1.05, rotate: 4 }}
-              className="bg-white p-3.5 pb-8 rounded-xl shadow-xl border border-zinc-200/80 rotate-[6deg] max-w-[210px] w-full transition-transform cursor-pointer hidden sm:block"
-            >
-              <div className="relative aspect-square w-full rounded bg-zinc-100 overflow-hidden mb-3">
-                <Image
-                  src="/project1.png"
-                  alt="Dev journey"
-                  fill
-                  sizes="210px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="font-serif italic text-xs text-center text-zinc-700">
-                code & coffee
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-
-        {/* Tech Stack & Focus Strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="bg-[#f7f7f8] border border-zinc-200/80 rounded-[2rem] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Core Stack
+              {word}
+            </span>
+            {idx < STORY_WORDS.length - 1 ? " " : ""}
           </span>
-          <div className="flex flex-wrap gap-2">
-            {[
-              "Next.js",
-              "React",
-              "TypeScript",
-              "Tailwind CSS",
-              "Node.js",
-              "Python",
-              "C++",
-              "MongoDB",
-              "GenAI APIs",
-            ].map((tech) => (
-              <span
-                key={tech}
-                className="px-3.5 py-1.5 rounded-full bg-white border border-zinc-200/70 text-xs font-medium text-zinc-700"
-              >
-                {tech}
-              </span>
-            ))}
+        ))}
+      </p>
+
+      <div className="story-stats">
+        {STATS.map((stat, idx) => (
+          <div
+            key={stat.label}
+            className={`story-st ${stat.variant}`}
+            onPointerMove={handlePointerMove}
+          >
+            <div className="story-bg" />
+            <b
+              ref={(el) => {
+                countRefs.current[idx] = el;
+              }}
+              data-n={stat.value}
+            >
+              0
+            </b>
+            <span>{stat.label}</span>
           </div>
-        </motion.div>
+        ))}
       </div>
     </section>
   );
